@@ -22,8 +22,10 @@
   .savia-anim{display:block;width:110px;height:auto;overflow:visible}.savia-anim .sv-l{fill:#4A5424;fill-opacity:0;stroke:#4A5424;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:svTrazo .55s cubic-bezier(.5,0,.3,1) forwards,svRelleno .45s ease forwards;animation-delay:calc(var(--i) * .42s),calc(var(--i) * .42s + .45s)}@keyframes svTrazo{to{stroke-dashoffset:0}}@keyframes svRelleno{to{fill-opacity:1;stroke-width:0}}@media (prefers-reduced-motion:reduce){.savia-anim .sv-l{animation:none;fill-opacity:1;stroke-width:0}}
   html,body{margin:0;padding:0;height:100%;background:#F6F7EE;font-family:'Outfit','Segoe UI',system-ui,-apple-system,sans-serif;color:#333A17}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6F7EE}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F6F7EE;transition:opacity .35s;z-index:2}
-  #splash.off{opacity:0;pointer-events:none}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F6F7EE;transition:opacity .35s, visibility 0s linear .35s;z-index:2}
+  /* La pantalla de carga, ya transparente, se quita de verdad (visibility:hidden): una capa invisible
+     encima de la app podia quedarse con la rueda del raton o el trackpad en Safari. */
+  #splash.off{opacity:0;pointer-events:none;visibility:hidden}
   #splash .s{font-size:13px;color:#686D55}
   #err{display:none;max-width:440px;margin:0 20px;padding:14px 16px;background:#fff;border:1px solid #E2E5CE;border-radius:14px;font-size:14px;line-height:1.5;text-align:center}
   #err a{color:#4A5424;font-weight:600}
@@ -60,6 +62,7 @@
   window.addEventListener('message', function(ev){
     if (ev && ev.data && ev.data.saviaHola){
       hola = true; if (espera){ clearTimeout(espera); } quitarSplash();
+      try { fr.focus({ preventScroll: true }); } catch(eF){}   // la rueda y el teclado van a la app, no a esta pagina
       try { ev.source.postMessage({ saviaShell: 1 }, '*'); } catch(e){}
     }
   });
